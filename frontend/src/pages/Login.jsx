@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await api.post('/auth/login', form);
-      localStorage.setItem('token', data.token);
+      await login(form.email, form.password);
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
@@ -22,7 +22,11 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gray-900">
       <form onSubmit={handleSubmit} className="bg-gray-800 p-8 rounded-xl w-96 space-y-4">
         <h1 className="text-2xl font-bold text-white">Login</h1>
-        {error && <p className="text-red-400 text-sm">{error}</p>}
+        {error && (
+          <div className="bg-red-900/40 border border-red-700 text-red-300 text-sm rounded-lg px-3 py-2">
+            {error}
+          </div>
+        )}
         <input
           type="email" placeholder="Email" value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}

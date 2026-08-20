@@ -22,7 +22,11 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-900">
       <form onSubmit={handleSubmit} className="bg-gray-800 p-8 rounded-xl w-96 space-y-4">
         <h1 className="text-2xl font-bold text-white">Register</h1>
-        {error && <p className="text-red-400 text-sm">{error}</p>}
+        {error && (
+          <div className="bg-red-900/40 border border-red-700 text-red-300 text-sm rounded-lg px-3 py-2">
+            {error}
+          </div>
+        )}
         <input
           type="text" placeholder="Name" value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}

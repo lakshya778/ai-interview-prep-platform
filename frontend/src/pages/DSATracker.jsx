@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import client from '../api/axios';
+import Spinner from '../components/Spinner';
 
 const TOPICS = [
   'All', 'Arrays', 'Strings', 'Two Pointers', 'Sliding Window',
@@ -39,8 +40,8 @@ export default function DSATracker() {
     }
   };
 
- // eslint-disable-next-line react-hooks/set-state-in-effect
-useEffect(() => { fetchQuestions(); }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchQuestions(); }, []);
 
   const handleAddProblem = async (e) => {
     e.preventDefault();
@@ -87,9 +88,7 @@ useEffect(() => { fetchQuestions(); }, []);
   const solved = questions.filter((q) => (q.userStatus || '').toLowerCase() === 'solved').length;
   const total = questions.length;
 
-  if (loading) {
-    return <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">Loading...</div>;
-  }
+  if (loading) return <Spinner />;
     return (
     <div className="min-h-screen bg-gray-900 text-white p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -140,7 +139,8 @@ useEffect(() => { fetchQuestions(); }, []);
           <button className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-sm font-medium">Save</button>
         </form>
       )}
-            <div className="bg-gray-800 rounded-xl overflow-hidden">
+
+      <div className="bg-gray-800 rounded-xl overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-gray-700 text-gray-300">
             <tr>
@@ -199,7 +199,8 @@ useEffect(() => { fetchQuestions(); }, []);
           <div className="text-center text-gray-500 py-10">No questions found</div>
         )}
       </div>
-            {notesModal && (
+
+      {notesModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
           <div className="bg-gray-800 rounded-xl p-6 w-full max-w-md space-y-4">
             <h3 className="text-lg font-semibold">{notesModal.question.title}</h3>
