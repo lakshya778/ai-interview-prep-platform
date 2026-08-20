@@ -34,14 +34,14 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     const res = await client.post('/auth/login', { email, password });
     localStorage.setItem('token', res.data.token);
-    setUser(res.data.user);
+    setUser(res.data);
     return res.data;
   };
 
   const signup = async (name, email, password) => {
-    const res = await client.post('/auth/signup', { name, email, password });
+    const res = await client.post('/auth/register', { name, email, password });
     localStorage.setItem('token', res.data.token);
-    setUser(res.data.user);
+    setUser(res.data);
     return res.data;
   };
 

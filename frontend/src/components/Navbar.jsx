@@ -1,23 +1,26 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    logout();
     navigate('/login');
   };
 
   const links = [
     { to: '/dashboard', label: 'Dashboard' },
-    { to: '/dsa', label: 'DSA Tracker' },
-    { to: '/mock-interview', label: 'Mock Interview' },
+    { to: '/dsa', label: 'DSA' },
+    { to: '/mock-interview', label: 'Interview' },
+    { to: '/history', label: 'History' },
   ];
 
   return (
-    <nav className="bg-gray-800 px-6 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-6">
+    <nav className="bg-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between flex-wrap gap-2">
+      <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
         <span className="font-bold text-lg text-white">InterviewPrep</span>
         {links.map((l) => (
           <Link

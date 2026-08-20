@@ -1,16 +1,66 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
 
 export default function MockInterview() {
   const [questions, setQuestions] = useState([]);
+  const [category, setCategory] = useState('All');
+  const [subTopic, setSubTopic] = useState('All');
   const [selected, setSelected] = useState(null);
   const [answer, setAnswer] = useState('');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
 
   useEffect(() => {
     api.get('/questions').then((res) => setQuestions(res.data));
   }, []);
+
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setAnswer((prev) => (prev ? prev + ' ' : '') + transcript);
+    };
+
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+  }, []);
+
+  const toggleListening = () => {
+    if (!recognitionRef.current) {
+      alert('Voice input is not supported in this browser. Try Chrome.');
+      return;
+    }
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+    }
+  };
+
+  const categories = ['All', ...new Set(questions.map((q) => q.category))];
+  const subTopics = ['All', ...new Set(
+    questions.filter((q) => category === 'All' || q.category === category).map((q) => q.subTopic)
+  )];
+
+  const filtered = questions.filter((q) => {
+    const matchCategory = category === 'All' || q.category === category;
+    const matchSubTopic = subTopic === 'All' || q.subTopic === subTopic;
+    return matchCategory && matchSubTopic;
+  });
 
   const pickQuestion = (q) => {
     setSelected(q);
@@ -36,23 +86,41 @@ export default function MockInterview() {
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex gap-6">
-      {/* Question list */}
-      <div className="w-1/3 bg-gray-800 rounded-xl p-4 space-y-2 max-h-[85vh] overflow-y-auto">
-        <h2 className="text-lg font-semibold mb-2">Questions</h2>
-        {questions.map((q) => (
-          <button
-            key={q._id}
-            onClick={() => pickQuestion(q)}
-            className={`w-full text-left px-3 py-2 rounded text-sm ${selected?._id === q._id ? 'bg-blue-600' : 'bg-gray-700 hover:bg-gray-600'}`}
+      <div className="w-1/3 bg-gray-800 rounded-xl p-4 space-y-3 max-h-[85vh] overflow-y-auto">
+        <h2 className="text-lg font-semibold">Questions</h2>
+
+        <div className="flex gap-2">
+          <select
+            value={category}
+            onChange={(e) => { setCategory(e.target.value); setSubTopic('All'); }}
+            className="bg-gray-700 text-white px-2 py-1.5 rounded text-xs flex-1"
           >
-            <span className="block text-xs text-gray-300">{q.category} · {q.subTopic}</span>
-            {q.questionText}
-          </button>
-        ))}
-        {questions.length === 0 && <p className="text-gray-500 text-sm">No questions yet.</p>}
+            {categories.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select
+            value={subTopic}
+            onChange={(e) => setSubTopic(e.target.value)}
+            className="bg-gray-700 text-white px-2 py-1.5 rounded text-xs flex-1"
+          >
+            {subTopics.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          {filtered.map((q) => (
+            <button
+              key={q._id}
+              onClick={() => pickQuestion(q)}
+              className={`w-full text-left px-3 py-2 rounded text-sm ${selected?._id === q._id ? 'bg-blue-600' : 'bg-gray-700 hover:bg-gray-600'}`}
+            >
+              <span className="block text-xs text-gray-300">{q.category} · {q.subTopic}</span>
+              {q.questionText}
+            </button>
+          ))}
+          {filtered.length === 0 && <p className="text-gray-500 text-sm">No questions found.</p>}
+        </div>
       </div>
 
-      {/* Answer area */}
       <div className="flex-1 space-y-4">
         {!selected ? (
           <p className="text-gray-400">Select a question to begin.</p>
@@ -64,14 +132,24 @@ export default function MockInterview() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3">
-              <textarea
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                placeholder="Type your answer here..."
-                rows={6}
-                className="w-full bg-gray-800 rounded-xl p-4 text-sm outline-none border border-gray-700 focus:border-blue-500"
-                required
-              />
+              <div className="relative">
+                <textarea
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  placeholder="Type your answer here, or use the mic..."
+                  rows={6}
+                  className="w-full bg-gray-800 rounded-xl p-4 pr-14 text-sm outline-none border border-gray-700 focus:border-blue-500"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  title={isListening ? 'Stop recording' : 'Start voice input'}
+                  className={`absolute bottom-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-lg ${isListening ? 'bg-red-600 animate-pulse' : 'bg-gray-700 hover:bg-gray-600'}`}
+                >
+                  🎤
+                </button>
+              </div>
               <button disabled={loading} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-5 py-2 rounded-lg text-sm font-medium">
                 {loading ? 'Evaluating...' : 'Submit Answer'}
               </button>
