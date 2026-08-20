@@ -2,31 +2,20 @@ import { useEffect, useState } from 'react';
 import client from '../api/axios';
 import Spinner from '../components/Spinner';
 
-const TOPICS = [
-  'All', 'Arrays', 'Strings', 'Two Pointers', 'Sliding Window',
-  'Stack', 'Queue', 'Linked List', 'Trees', 'Graphs',
-  'DP', 'Greedy', 'Binary Search', 'Heap', 'Backtracking',
-];
-
-const DIFFICULTIES = ['All', 'Easy', 'Medium', 'Hard'];
-const STATUSES = ['All', 'Solved', 'Unsolved', 'Revisit'];
-
-const STATUS_COLORS = {
-  Solved: 'bg-green-600',
-  Unsolved: 'bg-gray-600',
-  Revisit: 'bg-yellow-600',
+const DIFFICULTY_COLORS = {
+  Easy: 'bg-green-900 text-green-300',
+  Medium: 'bg-yellow-900 text-yellow-300',
+  Hard: 'bg-red-900 text-red-300',
 };
 
 export default function DSATracker() {
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [topic, setTopic] = useState('All');
-  const [difficulty, setDifficulty] = useState('All');
-  const [status, setStatus] = useState('All');
   const [search, setSearch] = useState('');
   const [notesModal, setNotesModal] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newProblem, setNewProblem] = useState({ title: '', topic: '', difficulty: 'Easy', problemUrl: '' });
+  const [collapsedTopics, setCollapsedTopics] = useState({});
 
   const fetchQuestions = async () => {
     try {
@@ -55,20 +44,23 @@ export default function DSATracker() {
     }
   };
 
-  const filtered = questions.filter((q) => {
-    const matchesTopic = topic === 'All' || q.topic === topic;
-    const matchesDifficulty = difficulty === 'All' || q.difficulty === difficulty;
-    const matchesStatus = status === 'All' || (q.userStatus || 'Unsolved') === status;
-    const matchesSearch = !search || q.title?.toLowerCase().includes(search.toLowerCase());
-    return matchesTopic && matchesDifficulty && matchesStatus && matchesSearch;
-  });
-
-  const toggleStatus = async (q, newStatus) => {
+  const toggleSolved = async (q) => {
+    const newStatus = q.userStatus === 'Solved' ? 'Unsolved' : 'Solved';
     try {
       await client.put(`/dsa/${q._id}`, { status: newStatus });
       setQuestions((prev) => prev.map((item) => item._id === q._id ? { ...item, userStatus: newStatus } : item));
     } catch (err) {
       console.error('Status update failed:', err);
+    }
+  };
+
+  const deleteProblem = async (id) => {
+    if (!window.confirm('Delete this problem?')) return;
+    try {
+      await client.delete(`/dsa/${id}`);
+      setQuestions((prev) => prev.filter((item) => item._id !== id));
+    } catch (err) {
+      console.error('Delete failed:', err);
     }
   };
 
@@ -85,7 +77,20 @@ export default function DSATracker() {
     }
   };
 
-  const solved = questions.filter((q) => (q.userStatus || '').toLowerCase() === 'solved').length;
+  const toggleTopicCollapse = (topic) => {
+    setCollapsedTopics((prev) => ({ ...prev, [topic]: !prev[topic] }));
+  };
+
+  const filtered = questions.filter((q) => !search || q.title?.toLowerCase().includes(search.toLowerCase()));
+
+  const grouped = filtered.reduce((acc, q) => {
+    const t = q.topic || 'Other';
+    if (!acc[t]) acc[t] = [];
+    acc[t].push(q);
+    return acc;
+  }, {});
+
+  const solved = questions.filter((q) => q.userStatus === 'Solved').length;
   const total = questions.length;
 
   if (loading) return <Spinner />;
@@ -112,17 +117,8 @@ export default function DSATracker() {
           placeholder="Search questions..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm outline-none border border-gray-700 focus:border-blue-500"
+          className="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm outline-none border border-gray-700 focus:border-blue-500 flex-1 min-w-[200px]"
         />
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} className="bg-gray-800 text-white px-3 py-2 rounded-lg text-sm border border-gray-700">
-          {TOPICS.map((t) => <option key={t}>{t}</option>)}
-        </select>
-        <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className="bg-gray-800 text-white px-3 py-2 rounded-lg text-sm border border-gray-700">
-          {DIFFICULTIES.map((d) => <option key={d}>{d}</option>)}
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="bg-gray-800 text-white px-3 py-2 rounded-lg text-sm border border-gray-700">
-          {STATUSES.map((s) => <option key={s}>{s}</option>)}
-        </select>
         <button onClick={() => setShowAddForm(!showAddForm)} className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-medium">
           {showAddForm ? 'Cancel' : '+ Add Problem'}
         </button>
@@ -139,65 +135,83 @@ export default function DSATracker() {
           <button className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-sm font-medium">Save</button>
         </form>
       )}
-
-      <div className="bg-gray-800 rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-700 text-gray-300">
-            <tr>
-              <th className="px-4 py-3 text-left">#</th>
-              <th className="px-4 py-3 text-left">Title</th>
-              <th className="px-4 py-3 text-left">Topic</th>
-              <th className="px-4 py-3 text-left">Difficulty</th>
-              <th className="px-4 py-3 text-left">Status</th>
-              <th className="px-4 py-3 text-left">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((q, i) => (
-              <tr key={q._id} className="border-t border-gray-700 hover:bg-gray-700">
-                <td className="px-4 py-3 text-gray-400">{i + 1}</td>
-                <td className="px-4 py-3">
-                  <a href={q.problemUrl} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline">
-                    {q.title}
-                  </a>
-                </td>
-                <td className="px-4 py-3 text-gray-300">{q.topic || '-'}</td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${q.difficulty === 'Easy' ? 'bg-green-900 text-green-300' : q.difficulty === 'Medium' ? 'bg-yellow-900 text-yellow-300' : 'bg-red-900 text-red-300'}`}>
-                    {q.difficulty || 'N/A'}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_COLORS[q.userStatus] || 'bg-gray-600'}`}>
-                    {q.userStatus || 'Unsolved'}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex gap-1 flex-wrap">
-                    {['Solved', 'Revisit', 'Unsolved'].map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => toggleStatus(q, s)}
-                        className={`px-2 py-0.5 rounded text-xs transition-colors ${q.userStatus === s ? `${STATUS_COLORS[s]} text-white` : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => setNotesModal({ question: q, notes: q.notes || '' })}
-                      className="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300 hover:bg-gray-600"
-                    >
-                      Notes
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {filtered.length === 0 && (
-          <div className="text-center text-gray-500 py-10">No questions found</div>
+            <div className="space-y-4">
+        {Object.keys(grouped).length === 0 && (
+          <div className="text-center text-gray-500 py-10 bg-gray-800 rounded-xl">No questions found</div>
         )}
+
+        {Object.entries(grouped).map(([topic, items]) => {
+          const topicSolved = items.filter((q) => q.userStatus === 'Solved').length;
+          const isCollapsed = collapsedTopics[topic];
+
+          return (
+            <div key={topic} className="bg-gray-800 rounded-xl overflow-hidden">
+              <button
+                onClick={() => toggleTopicCollapse(topic)}
+                className="w-full flex items-center justify-between px-4 py-3 bg-gray-750 hover:bg-gray-700"
+              >
+                <div className="flex items-center gap-2">
+                  <span className={`transition-transform ${isCollapsed ? '-rotate-90' : ''}`}>▾</span>
+                  <span className="font-semibold">{topic}</span>
+                </div>
+                <span className="text-sm text-gray-400">{topicSolved} / {items.length} solved</span>
+              </button>
+
+              {!isCollapsed && (
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-700 text-gray-300">
+                    <tr>
+                      <th className="px-4 py-2 text-left w-10">✓</th>
+                      <th className="px-4 py-2 text-left">Problem</th>
+                      <th className="px-4 py-2 text-left">Difficulty</th>
+                      <th className="px-4 py-2 text-left">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((q) => (
+                      <tr key={q._id} className="border-t border-gray-700 hover:bg-gray-700">
+                        <td className="px-4 py-2">
+                          <input
+                            type="checkbox"
+                            checked={q.userStatus === 'Solved'}
+                            onChange={() => toggleSolved(q)}
+                            className="w-4 h-4 accent-green-500 cursor-pointer"
+                          />
+                        </td>
+                        <td className="px-4 py-2">
+                          <a href={q.problemUrl} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline">
+                            {q.title}
+                          </a>
+                        </td>
+                        <td className="px-4 py-2">
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${DIFFICULTY_COLORS[q.difficulty] || 'bg-gray-700 text-gray-300'}`}>
+                            {q.difficulty || 'N/A'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2">
+                          <div className="flex gap-1">
+                            <button
+                              onClick={() => setNotesModal({ question: q, notes: q.notes || '' })}
+                              className="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-300 hover:bg-gray-600"
+                            >
+                              Notes
+                            </button>
+                            <button
+                              onClick={() => deleteProblem(q._id)}
+                              className="px-2 py-0.5 rounded text-xs bg-red-700 text-red-100 hover:bg-red-600"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {notesModal && (
