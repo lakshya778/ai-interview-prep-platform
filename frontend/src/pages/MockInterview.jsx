@@ -68,6 +68,12 @@ export default function MockInterview() {
     setResult(null);
   };
 
+  const pickRandomQuestion = () => {
+    if (filtered.length === 0) return;
+    const randomIndex = Math.floor(Math.random() * filtered.length);
+    pickQuestion(filtered[randomIndex]);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -87,7 +93,16 @@ export default function MockInterview() {
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex gap-6">
       <div className="w-1/3 bg-gray-800 rounded-xl p-4 space-y-3 max-h-[85vh] overflow-y-auto">
-        <h2 className="text-lg font-semibold">Questions</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Questions</h2>
+          <button
+            onClick={pickRandomQuestion}
+            title="Surprise me"
+            className="text-xs bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded-lg font-medium"
+          >
+            🎲 Random
+          </button>
+        </div>
 
         <div className="flex gap-2">
           <select

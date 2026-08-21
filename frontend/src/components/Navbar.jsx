@@ -1,10 +1,12 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const handleLogout = () => {
     logout();
@@ -32,9 +34,14 @@ export default function Navbar() {
           </Link>
         ))}
       </div>
-      <button onClick={handleLogout} className="text-sm bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded">
-        Logout
-      </button>
+      <div className="flex items-center gap-2">
+        <button onClick={toggleTheme} title="Toggle theme (visual styling coming soon)" className="text-lg px-2">
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <button onClick={handleLogout} className="text-sm bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded">
+          Logout
+        </button>
+      </div>
     </nav>
   );
 }

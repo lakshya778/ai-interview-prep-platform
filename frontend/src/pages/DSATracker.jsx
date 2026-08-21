@@ -119,8 +119,11 @@ export default function DSATracker() {
           onChange={(e) => setSearch(e.target.value)}
           className="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm outline-none border border-gray-700 focus:border-blue-500 flex-1 min-w-[200px]"
         />
-        <button onClick={() => setShowAddForm(!showAddForm)} className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-medium">
-          {showAddForm ? 'Cancel' : '+ Add Problem'}
+        <button onClick={() => setShowAddForm(!showAddForm)} className="no-print bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-medium">
+        {showAddForm ? 'Cancel' : '+ Add Problem'}
+        </button>
+        <button onClick={() => window.print()} className="no-print bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm font-medium">
+        🖨️ Export / Print
         </button>
       </div>
 
@@ -169,7 +172,10 @@ export default function DSATracker() {
                   </thead>
                   <tbody>
                     {items.map((q) => (
-                      <tr key={q._id} className="border-t border-gray-700 hover:bg-gray-700">
+                      <tr
+                        key={q._id}
+                        className={`border-t border-gray-700 hover:bg-gray-700 ${q.userStatus !== 'Solved' ? 'print:hidden' : ''}`}
+                      >
                         <td className="px-4 py-2">
                           <input
                             type="checkbox"

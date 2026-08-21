@@ -31,9 +31,24 @@ const getDashboard = async (req, res) => {
       attempts: v.count,
     }));
 
+    // Streak calculation — combine DSA solved dates + interview attempt dates
+    const solvedProblemsList = await DsaProblem.find({ user: userId, status: 'Solved' });
+    const activityDates = new Set([
+      ...interviews.map((i) => new Date(i.createdAt).toDateString()),
+      ...solvedProblemsList.map((p) => new Date(p.updatedAt).toDateString()),
+    ]);
+
+    let streak = 0;
+    let checkDate = new Date();
+    while (activityDates.has(checkDate.toDateString())) {
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    }
+
     res.json({
       dsa: { total: totalProblems, solved: solvedProblems, topicBreakdown },
       mockInterview: { totalAttempts: interviews.length, avgScore, topicBreakdown: interviewTopicBreakdown },
+      streak,
     });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });

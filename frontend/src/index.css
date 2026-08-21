@@ -1,1 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss";@media print {
+  nav, input, select, .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

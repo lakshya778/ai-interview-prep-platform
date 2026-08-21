@@ -21,11 +21,12 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-900 text-white p-8 space-y-6">
       <h1 className="text-3xl font-bold">Dashboard</h1>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <StatCard label="DSA Solved" value={`${data.dsa.solved}/${data.dsa.total}`} />
         <StatCard label="Mock Interviews" value={data.mockInterview.totalAttempts} />
         <StatCard label="Avg Score" value={`${data.mockInterview.avgScore}/10`} />
         <StatCard label="Topics Covered" value={data.dsa.topicBreakdown.length} />
+        <StatCard label="Current Streak" value={`🔥 ${data.streak} day${data.streak !== 1 ? 's' : ''}`} />
       </div>
 
       {pieData.length > 0 && (
