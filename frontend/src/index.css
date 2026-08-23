@@ -1,4 +1,7 @@
-@import "tailwindcss";@media print {
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@media print {
   nav, input, select, .no-print {
     display: none !important;
   }
