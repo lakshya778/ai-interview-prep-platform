@@ -117,7 +117,7 @@ export default function DSATracker() {
           placeholder="Search questions..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-2 rounded-lg text-sm outline-none border border-gray-300 dark:border-gray-700 focus:border-blue-500 flex-1 min-w-[200px]"
+          className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-2 rounded-lg text-sm outline-none border border-gray-300 dark:border-gray-700 focus:border-blue-500 flex-1 min-w-50"
         />
         <button onClick={() => setShowAddForm(!showAddForm)} className="no-print bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-medium text-white">
         {showAddForm ? 'Cancel' : '+ Add Problem'}
@@ -129,12 +129,12 @@ export default function DSATracker() {
 
       {showAddForm && (
         <form onSubmit={handleAddProblem} className="bg-white dark:bg-gray-800 rounded-xl p-4 flex flex-wrap gap-3">
-          <input placeholder="Title" value={newProblem.title} onChange={(e) => setNewProblem({ ...newProblem, title: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm flex-1 min-w-[150px]" required />
-          <input placeholder="Topic" value={newProblem.topic} onChange={(e) => setNewProblem({ ...newProblem, topic: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm flex-1 min-w-[120px]" required />
+          <input placeholder="Title" value={newProblem.title} onChange={(e) => setNewProblem({ ...newProblem, title: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm flex-1 min-w-37.5" required />
+          <input placeholder="Topic" value={newProblem.topic} onChange={(e) => setNewProblem({ ...newProblem, topic: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm flex-1 min-w-30" required />
           <select value={newProblem.difficulty} onChange={(e) => setNewProblem({ ...newProblem, difficulty: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm">
             <option>Easy</option><option>Medium</option><option>Hard</option>
           </select>
-          <input placeholder="Link (optional)" value={newProblem.problemUrl} onChange={(e) => setNewProblem({ ...newProblem, problemUrl: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm flex-1 min-w-[150px]" />
+          <input placeholder="Link (optional)" value={newProblem.problemUrl} onChange={(e) => setNewProblem({ ...newProblem, problemUrl: e.target.value })} className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded text-sm flex-1 min-w-37.5" />
           <button className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-sm font-medium text-white">Save</button>
         </form>
       )}
